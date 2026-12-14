@@ -1,6 +1,6 @@
-import org.jetbrains.grammarkit.tasks.GenerateLexerTask
-import org.jetbrains.grammarkit.tasks.GenerateParserTask
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
+import org.jetbrains.intellij.platform.gradle.tasks.GenerateLexerTask
+import org.jetbrains.intellij.platform.gradle.tasks.GenerateParserTask
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
@@ -19,7 +19,7 @@ repositories {
 
 // Java target version
 java {
-    sourceCompatibility = JavaVersion.VERSION_21
+    sourceCompatibility = JavaVersion.VERSION_25
 }
 
 sourceSets {
@@ -31,17 +31,17 @@ sourceSets {
 kotlin {
     java {
         compilerOptions {
-            jvmTarget = JvmTarget.JVM_21
+            jvmTarget = JvmTarget.JVM_25
             freeCompilerArgs = listOf("-Xjvm-default=all")
         }
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
+        sourceCompatibility = JavaVersion.VERSION_25
+        targetCompatibility = JavaVersion.VERSION_25
     }
 }
 
 dependencies {
     intellijPlatform {
-        intellijIdeaCommunity("2024.3.4.1")
+        intellijIdea("2026.3.1")
 
         testFramework(TestFrameworkType.Platform)
     }
@@ -56,8 +56,9 @@ dependencies {
     testRuntimeOnly(libs.junit.vintage.engine)
 
     // Use junit 5.
-    testImplementation(libs.junit.jupiter.api)
-    testRuntimeOnly(libs.junit.jupiter.engine)
+    testImplementation(platform(libs.junit.bom))
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
 }
 
 // Configure Gradle IntelliJ Plugin
@@ -66,10 +67,10 @@ intellijPlatform {
     pluginConfiguration {
         // ...
 
-        version = "1.4.0.4"
+        version = "1.4.0.5"
 
         ideaVersion {
-            sinceBuild = "243.25659.59"
+            sinceBuild = "263"
             untilBuild = provider { null }
         }
     }
@@ -79,7 +80,7 @@ project(":") {
     val generateLexer =
         tasks.register<GenerateLexerTask>("generateMyLexer", fun GenerateLexerTask.() {
             sourceFile.set(file("src/main/grammar/KerboScript.flex"))
-            targetOutputDir.set(file("src/gen/ksp/kos/ideaplugin/parser"))
+            targetRootOutputDir.set(file("src/gen/ksp/kos/ideaplugin/parser"))
             purgeOldFiles.set(true)
         })
 
@@ -96,10 +97,10 @@ project(":") {
             dependsOn(generateLexer, generateParser)
         }
 
-        // Set the compatibility versions to 21
+        // Set the compatibility versions to 25
         withType<JavaCompile> {
-            sourceCompatibility = "21"
-            targetCompatibility = "21"
+            sourceCompatibility = "25"
+            targetCompatibility = "25"
         }
 
         publishPlugin {

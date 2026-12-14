@@ -10,6 +10,7 @@ class KerboScriptFindUsagesProviderTest : KerboScriptPlatformTestBase() {
             "    PRINT param().",
             "    LOCAL var TO param.",
             "    LOCAL var TO param().",
+            "    PARAMETER param.",
         )
         assertEquals(expected, usages.map { it.presentation.plainText }.toSet())
     }

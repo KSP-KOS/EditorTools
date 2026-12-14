@@ -3,7 +3,6 @@ package ksp.kos.ideaplugin.actions
 import com.intellij.icons.AllIcons
 import com.intellij.ide.actions.CreateElementActionBase
 import com.intellij.ide.actions.CreateFileFromTemplateDialog
-import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiDirectory
 import com.intellij.psi.PsiElement
@@ -38,7 +37,9 @@ class NewKerboScriptFileAction : CreateElementActionBase("KerboScript File", "Cr
             val file = fileFactory.createFileFromText(getFileName(fileName), KerboScriptFileType.INSTANCE, "")
             val psiFile = directory.add(file) as PsiFile
             // Open the file we just created.
-            FileEditorManager.getInstance(project).openFile(psiFile.virtualFile, true)
+            if (psiFile.canNavigate()) {
+                psiFile.navigate(true)
+            }
             return psiFile
         }
 
